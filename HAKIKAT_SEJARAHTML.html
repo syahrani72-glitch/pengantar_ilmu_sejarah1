@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Sejarah Interaktif | SMAN 1 MARIKIT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #e9e4d8 0%, #d9cfbc 100%);
+            min-height: 100vh;
+            padding: 16px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle at 25% 40%, rgba(255,245,215,0.4) 2%, transparent 2.5%),
+                              radial-gradient(circle at 75% 80%, rgba(160,120,70,0.1) 1.5%, transparent 2%);
+            background-size: 45px 45px, 35px 35px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Panel Informasi */
+        .info-panel {
+            background: #fef5e6;
+            border-radius: 32px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border-left: 6px solid #c9a56b;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+        }
+
+        .info-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .capaian-item {
+            flex: 2;
+            min-width: 160px;
+        }
+
+        .guru-item {
+            flex: 1;
+            min-width: 150px;
+            text-align: right;
+        }
+
+        .info-item strong {
+            display: block;
+            font-size: 0.75rem;
+            color: #5c3e1f;
+            margin-bottom: 4px;
+        }
+
+        .info-item p {
+            font-size: 0.85rem;
+            color: #2a2a24;
+            font-weight: 500;
+        }
+
+        .progress-container {
+            margin-top: 12px;
+            background: #e7dbbc;
+            border-radius: 40px;
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #4c7a5e;
+            border-radius: 40px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: right;
+            font-size: 0.65rem;
+            margin-top: 4px;
+            color: #6a5a46;
+        }
+
+        /* Identitas Sekolah */
+        .identity-card {
+            background: linear-gradient(125deg, #1e2f2a, #2c4a3b);
+            border-radius: 40px;
+            padding: 20px 16px;
+            margin-bottom: 24px;
+            text-align: center;
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.35);
+        }
+
+        .identity-card h2 span {
+            display: inline-block;
+            color: #ffefcf;
+            text-shadow: 2px 2px 0 #1d3e2d, 4px 4px 0 #0f2a1e, 6px 6px 8px rgba(0,0,0,0.4);
+            font-weight: 800;
+            font-size: 1.6rem;
+        }
+
+        .identity-card p {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            margin-top: 6px;
+            color: #f2e5cf;
+        }
+
+        /* Tabs */
+        .tabs-modern {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: rgba(245, 240, 228, 0.5);
+            backdrop-filter: blur(8px);
+            padding: 6px;
+            border-radius: 80px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: rgba(255, 252, 240, 0.7);
+            border: none;
+            padding: 10px 6px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            color: #3a2a1c;
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tab-btn.active {
+            background: #2f5e48;
+            color: white;
+            transform: scale(1.02);
+            box-shadow: 0 8px 14px -8px rgba(0,0,0,0.3);
+        }
+
+        /* Tab panes */
+        .tab-pane {
+            display: none;
+            animation: fadeSlide 0.3s ease-out;
+        }
+
+        .tab-pane.active-pane {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Card materi */
+        .materi-card {
+            background: rgba(255, 253, 245, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 36px;
+            padding: 20px 16px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(230, 210, 170, 0.5);
+        }
+
+        .materi-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2c5a42, #4a7c5f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 16px;
+            border-left: 5px solid #c9a56b;
+            padding-left: 14px;
+        }
+
+        .materi-card h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #5c3e1f;
+            margin: 16px 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .highlight {
+            background: #fef5e6;
+            padding: 12px;
+            border-radius: 24px;
+            margin: 12px 0;
+            border-left: 4px solid #c4a06a;
+            font-size: 0.9rem;
+        }
+
+        .contoh-box {
+            background: #eef3ec;
+            padding: 10px 12px;
+            border-radius: 20px;
+            margin: 8px 0;
+            border-left: 4px solid #5f8b6f;
+            font-size: 0.85rem;
+        }
+
+        .modern-table-wrapper {
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 251, 240, 0.7);
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .modern-table th,
+        .modern-table td {
+            padding: 8px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e2d5bb;
+        }
+
+        .modern-table th {
+            background: #e2d1b0;
+        }
+
+        .sub-section {
+            margin-bottom: 18px;
+        }
+
+        .star-icon {
+            font-size: 1rem;
+            margin-right: 6px;
+        }
+
+        /* Soal ujian */
+        .final-soal {
+            background: #fdf9f0;
+            border-radius: 28px;
+            padding: 14px;
+            margin-bottom: 14px;
+            border: 1px solid #ede1ca;
+        }
+
+        .radio-group-final {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .radio-group-final label {
+            background: white;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border: 1.5px solid #eedfc4;
+            flex: 1 0 auto;
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .radio-group-final label.benar-final {
+            background: #b1d8c1;
+            border-color: #2c7a47;
+            color: #155724;
+        }
+
+        .radio-group-final label.salah-final {
+            background: #f5c6cb;
+            border-color: #d9534f;
+            color: #721c24;
+            text-decoration: line-through;
+        }
+
+        .score-area {
+            text-align: center;
+            background: #dccfae;
+            border-radius: 36px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .nilai-bulat {
+            background: #2d4434;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #ffeaac;
+        }
+
+        .btn-glow {
+            background: #4c7a5e;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin: 0 6px;
+            display: inline-block;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.65rem;
+            margin-top: 24px;
+            color: #6a5a46;
+        }
+
+        /* Responsive HP */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .identity-card h2 span {
+                font-size: 1.3rem;
+            }
+
+            .tab-btn {
+                font-size: 0.7rem;
+                padding: 8px 4px;
+            }
+
+            .guru-item {
+                text-align: left;
+                margin-top: 6px;
+                width: 100%;
+            }
+
+            .info-grid {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            /* Opsi ujian menjadi vertikal di HP */
+            .radio-group-final {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .radio-group-final label {
+                width: 100%;
+                text-align: left;
+                padding: 8px 12px;
+            }
+
+            .btn-glow {
+                padding: 8px 16px;
+                font-size: 0.8rem;
+            }
+
+            .materi-card {
+                padding: 16px 12px;
+            }
+
+            .materi-card h3 {
+                font-size: 1.3rem;
+            }
+
+            .materi-card h4 {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="info-panel">
+        <div class="info-grid">
+            <div class="capaian-item info-item">
+                <strong>🎯 CAPAIAN PEMBELAJARAN</strong>
+                <p>Memahami hakikat sejarah, berpikir diakronis & sinkronis (kronologis dan struktural).</p>
+            </div>
+            <div class="guru-item info-item">
+                <strong>👩‍🏫 GURU PENGAMPU</strong>
+                <p>SYAHRANI, S.Pd<br>NIP. 197512172005011016</p>
+            </div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">Progres: 0% (selesaikan ujian nilai ≥60)</div>
+    </div>
+
+    <div class="identity-card">
+        <h2><span>SMAN 1 MARIKIT</span></h2>
+        <p>Kabupaten Katingan · Kalimantan Tengah</p>
+        <p>Modul Interaktif Sejarah – Fase E Kurikulum Merdeka</p>
+    </div>
+
+    <div class="tabs-modern">
+        <button class="tab-btn active" data-tab="pertemuan1">P1 · Hakikat Sejarah</button>
+        <button class="tab-btn" data-tab="pertemuan2">P2 · Diakronis/Sinkronis</button>
+        <button class="tab-btn" data-tab="penilaianAkhir">Ujian 10 Soal</button>
+    </div>
+
+    <!-- PERTEMUAN 1 -->
+    <div id="pertemuan1" class="tab-pane active-pane">
+        <div class="materi-card">
+            <h3>📖 Hakikat Ilmu Sejarah</h3>
+            <p><strong>Sejarah</strong> adalah ilmu yang mempelajari peristiwa penting manusia di masa lampau dalam ruang dan waktu, serta berpengaruh bagi masa kini dan depan.</p>
+            <div class="sub-section">
+                <h4><span class="star-icon">⭐</span> 1. Etimologi (Asal Kata)</h4>
+                <ul>
+                    <li><strong>Arab:</strong> <em>Syajaratun</em> (pohon) → silsilah, pertumbuhan.<div class="contoh-box">📌 Contoh: pohon berakar (asal-usul), batang (inti), cabang (akibat).</div></li>
+                    <li><strong>Yunani:</strong> <em>Historia</em> → ilmu melalui observasi.<div class="contoh-box">📌 Contoh: Herodotus “Bapak Sejarah” melakukan penelitian langsung.</div></li>
+                    <li><strong>Jerman:</strong> <em>Geschichte</em> → sesuatu yang benar-benar terjadi.</li>
+                </ul>
+            </div>
+            <div class="sub-section">
+                <h4><span class="star-icon">⭐</span> 2. Pengertian Menurut Ahli</h4>
+                <div class="highlight">
+                    <p><strong>Kuntowijoyo:</strong> Rekonstruksi masa lalu secara sistematis.<br>→ Contoh: menyusun ulang Proklamasi 1945.</p>
+                    <p><strong>Sartono Kartodirdjo:</strong> Gambaran perubahan & keberlanjutan.<br>→ Contoh: perubahan sistem pendidikan dari kolonial hingga sekarang.</p>
+                    <p><strong>R.G. Collingwood:</strong> Penyelidikan tentang hal yang dilakukan manusia di masa lalu.<br>→ Contoh: meneliti penyebab Perang Diponegoro.</p>
+                </div>
+            </div>
+            <div class="sub-section">
+                <h4><span class="star-icon">⭐</span> 3. Unsur Sejarah</h4>
+                <ul>
+                    <li><strong>Manusia:</strong> subjek dan objek.<div class="contoh-box">Contoh: Soekarno (subjek), rakyat (objek).</div></li>
+                    <li><strong>Ruang:</strong> tempat kejadian.<div class="contoh-box">Contoh: Sumpah Pemuda 1928 di Jakarta.</div></li>
+                    <li><strong>Waktu:</strong> kapan, perubahan, kesinambungan.<div class="contoh-box">Contoh: perubahan kerajaan→republik, gotong royong tetap.</div></li>
+                </ul>
+            </div>
+            <div class="sub-section">
+                <h4><span class="star-icon">⭐</span> 4. Manfaat Sejarah</h4>
+                <ul>
+                    <li><strong>Edukatif:</strong> teladan moral.<div class="contoh-box">Contoh: meneladani Pangeran Diponegoro.</div></li>
+                    <li><strong>Inspiratif:</strong> semangat.<div class="contoh-box">Contoh: Cut Nyak Dien.</div></li>
+                    <li><strong>Rekreatif:</strong> hiburan intelektual.<div class="contoh-box">Contoh: membaca cerita Majapahit.</div></li>
+                    <li><strong>Prespektif:</strong> kesadaran masa depan.<div class="contoh-box">Contoh: evaluasi kebijakan ekonomi.</div></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- PERTEMUAN 2 -->
+    <div id="pertemuan2" class="tab-pane">
+        <div class="materi-card">
+            <h3>⏳ Diakronis & Sinkronis</h3>
+            <p>Dua cara berpikir utama dalam sejarah: <strong>diakronis</strong> (kronologis) dan <strong>sinkronis</strong> (struktural).</p>
+            <div class="sub-section">
+                <h4><span class="star-icon">⭐</span> 1. Diakronis (Kronologis)</h4>
+                <p><strong>Definisi:</strong> Pendekatan yang memanjang dalam waktu, menekankan urutan kejadian (vertikal).</p>
+                <p><strong>Ciri-ciri:</strong> dinamis, menjawab “kapan?”, “bagaimana urutan?”, sebab-akibat.</p>
+                <div class="contoh-box">
+                    <strong>Contoh:</strong> Kronologi Perang Diponegoro (1825-1830): latar belakang → pemicu → perang gerilya → penangkapan → pembuangan.
+                </div>
+                <div class="contoh-box">
+                    <strong>Contoh lain:</strong> Proklamasi: Rengasdengklok → perumusan teks → pembacaan.
+                </div>
+            </div>
+            <div class="sub-section">
+                <h4><span class="star-icon">⭐</span> 2. Sinkronis</h4>
+                <p><strong>Definisi:</strong> Pendekatan yang meluas dalam ruang, mengkaji struktur sosial, ekonomi, politik pada suatu masa (horizontal).</p>
+                <p><strong>Ciri-ciri:</strong> statis, menjawab “apa kondisi saat itu?”, holistik.</p>
+                <div class="contoh-box">
+                    <strong>Contoh:</strong> Kondisi ekonomi Indonesia tahun 1945: inflasi, blokade, barter, berdirinya bank rakyat.
+                </div>
+                <div class="contoh-box">
+                    <strong>Contoh lain:</strong> Kehidupan masyarakat Jawa tahun 1825 (sistem pertanian, struktur feodal).
+                </div>
+            </div>
+            <div class="sub-section">
+                <h4>🔄 Tabel Perbandingan</h4>
+                <div class="modern-table-wrapper">
+                    <table class="modern-table">
+                        <thead>
+                            <tr><th>Aspek</th><th>Diakronis</th><th>Sinkronis</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Dimensi</td><td>Waktu (vertikal)</td><td>Ruang (horizontal)</td></tr>
+                            <tr><td>Fokus</td><td>Perubahan, urutan</td><td>Struktur suatu masa</td></tr>
+                            <tr><td>Contoh pertanyaan</td><td>Kapan? Bagaimana urutannya?</td><td>Apa kondisi sosial saat itu?</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="sub-section">
+                <h4>📌 Studi Kasus: Proklamasi 1945</h4>
+                <div class="highlight">
+                    <p><strong>Diakronis:</strong> 15/8 Jepang menyerah → 16/8 Rengasdengklok → 17/8 pembacaan proklamasi → 18/8 pengesahan UUD.</p>
+                    <p><strong>Sinkronis:</strong> Vacuum of power, semangat pemuda, persiapan darurat, kondisi sosial-politik Agustus 1945.</p>
+                </div>
+                <p>Keduanya saling melengkapi untuk sejarah yang utuh.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- UJIAN 10 SOAL -->
+    <div id="penilaianAkhir" class="tab-pane">
+        <div class="quiz-final">
+            <h3 style="margin-bottom: 12px;">Ujian Akhir (10 Soal)</h3>
+            <div id="finalQuiz"></div>
+            <div style="text-align:center; margin:16px 0">
+                <button class="btn-glow" id="submitFinal">Kumpulkan & Nilai</button>
+                <button class="btn-glow" id="resetFinal" style="background:#9b7b58;">Reset</button>
+            </div>
+            <div class="score-area">
+                <div class="nilai-bulat" id="scoreAngka">0</div>
+                <div id="pesanNilai">✨ Kerjakan 10 soal ✨</div>
+            </div>
+        </div>
+    </div>
+    <footer>SMAN 1 MARIKIT | Materi lengkap | Ujian 10 soal | Klik opsi jawaban</footer>
+</div>
+
+<script>
+    // Data soal ujian (10 soal HOTS, tidak perlu label)
+    const soalUjian = [
+        { teks: "1. Kata 'Syajaratun' yang menjadi asal kata 'sejarah' berasal dari bahasa ...", opsi: { a: "Arab", b: "Yunani", c: "Jerman", d: "Inggris", e: "Latin" }, benar: "a" },
+        { teks: "2. Manakah pernyataan yang PALING TEPAT tentang pengertian sejarah menurut Kuntowijoyo?", opsi: { a: "Kumpulan cerita rakyat", b: "Rekonstruksi masa lalu secara sistematis", c: "Ilmu tentang masa depan", d: "Mitos yang dibukukan", e: "Catatan tahunan" }, benar: "b" },
+        { teks: "3. Jika peneliti ingin menulis urutan peristiwa Pertempuran Surabaya 1945, pendekatan tepat adalah ...", opsi: { a: "Sinkronis", b: "Diakronis", c: "Antropologis", d: "Sosiologis", e: "Psikologis" }, benar: "b" },
+        { teks: "4. Sejarawan mengkaji kondisi sosial-ekonomi Yogyakarta 1949 (upah, dagang, kelas). Pendekatan yang digunakan ...", opsi: { a: "Diakronis", b: "Sinkronis", c: "Kronologis", d: "Historiografi", e: "Heuristik" }, benar: "b" },
+        { teks: "5. Manakah yang termasuk kajian diakronis? (1) Perubahan pemerintahan kerajaan→republik; (2) Kondisi pendidikan 1950; (3) Urutan pertempuran; (4) Sistem kasta Bali 1900.", opsi: { a: "1 dan 3", b: "2 dan 4", c: "1 dan 2", d: "3 dan 4", e: "2 dan 3" }, benar: "a" },
+        { teks: "6. 'Penulisan sejarah hanya diakronis akan kehilangan kedalaman analisis sosial.' Setujukah? Paling tepat:", opsi: { a: "Setuju, karena diakronis hanya fokus urutan waktu", b: "Tidak setuju, diakronis sudah lengkap", c: "Setuju, sinkronis lebih unggul", d: "Tidak setuju, diakronis lebih ilmiah", e: "Setuju, sejarah tak perlu analisis sosial" }, benar: "a" },
+        { teks: "7. Contoh unsur 'ruang' dalam peristiwa sejarah adalah ...", opsi: { a: "Tahun 1945", b: "Soekarno", c: "Kota Jakarta", d: "Perubahan sistem", e: "Nilai kepahlawanan" }, benar: "c" },
+        { teks: "8. Terinspirasi Cut Nyak Dien untuk melawan ketidakadilan, manfaat sejarah yang diperoleh adalah aspek ...", opsi: { a: "Edukatif", b: "Rekreatif", c: "Inspiratif", d: "Prespektif", e: "Deskriptif" }, benar: "c" },
+        { teks: "9. Penelitian 'Perubahan perdagangan di Kalteng 1970-2000' agar mendapat gambaran perubahan & keberlanjutan, pendekatan paling tepat adalah ...", opsi: { a: "Hanya sinkronis", b: "Hanya diakronis", c: "Kombinasi diakronis dan sinkronis", d: "Antropologis saja", e: "Sosiologis saja" }, benar: "c" },
+        { teks: "10. Contoh kesinambungan dalam sejarah Indonesia adalah ...", opsi: { a: "Pergantian presiden", b: "Nilai gotong royong tetap lestari", c: "Perubahan sistem ekonomi", d: "Penghapusan feodal", e: "Revolusi fisik" }, benar: "b" }
+    ];
+
+    // Render soal ujian ke dalam HTML
+    const finalContainer = document.getElementById('finalQuiz');
+    let finalHtml = '';
+    soalUjian.forEach((soal, idx) => {
+        const qNum = idx + 1;
+        finalHtml += `
+            <div class="final-soal">
+                <div style="font-weight:700; margin-bottom:8px; display:flex; gap:6px;">
+                    <span class="soal-number" style="background:#c9a56b; color:white; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:30px; font-size:0.8rem;">${qNum}</span>
+                    <span>${soal.teks}</span>
+                </div>
+                <div class="radio-group-final" id="finalGroup${qNum}">
+        `;
+        for (const [val, label] of Object.entries(soal.opsi)) {
+            finalHtml += `<label data-value="${val}"><input type="radio" name="final${qNum}" value="${val}"> ${label}</label>`;
+        }
+        finalHtml += `</div></div>`;
+    });
+    finalContainer.innerHTML = finalHtml;
+
+    // Kunci jawaban
+    const kunciUjian = {};
+    soalUjian.forEach((s, i) => {
+        kunciUjian[`final${i + 1}`] = s.benar;
+    });
+
+    // Fungsi-fungsi ujian
+    function resetWarnaUjian() {
+        for (let i = 1; i <= 10; i++) {
+            const group = document.getElementById(`finalGroup${i}`);
+            if (group) {
+                group.querySelectorAll('label').forEach(lbl => lbl.classList.remove('benar-final', 'salah-final'));
+            }
+        }
+    }
+
+    function applyWarnaUjian() {
+        for (let i = 1; i <= 10; i++) {
+            const group = document.getElementById(`finalGroup${i}`);
+            if (!group) continue;
+            const selectedRadio = document.querySelector(`input[name="final${i}"]:checked`);
+            const labels = group.querySelectorAll('label');
+            labels.forEach(lbl => lbl.classList.remove('benar-final', 'salah-final'));
+            if (selectedRadio) {
+                const userValue = selectedRadio.value;
+                const isCorrect = (userValue === kunciUjian[`final${i}`]);
+                let selectedLabel = null;
+                labels.forEach(label => {
+                    if (label.querySelector('input')?.checked) selectedLabel = label;
+                });
+                if (selectedLabel) {
+                    if (isCorrect) {
+                        selectedLabel.classList.add('benar-final');
+                    } else {
+                        selectedLabel.classList.add('salah-final');
+                        labels.forEach(label => {
+                            if (label.querySelector('input')?.value === kunciUjian[`final${i}`]) {
+                                label.classList.add('benar-final');
+                            }
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    function hitungSkorUjian() {
+        let total = 0;
+        for (let i = 1; i <= 10; i++) {
+            const selected = document.querySelector(`input[name="final${i}"]:checked`);
+            if (selected && selected.value === kunciUjian[`final${i}`]) total += 10;
+        }
+        return total;
+    }
+
+    function updateProgres(skor) {
+        const fill = document.getElementById('progressFill');
+        const text = document.getElementById('progressText');
+        if (skor >= 60) {
+            fill.style.width = '100%';
+            text.innerHTML = 'Progres: 100% (Lulus ujian)';
+        } else if (skor > 0) {
+            fill.style.width = '50%';
+            text.innerHTML = 'Progres: 50% (Nilai <60)';
+        } else {
+            fill.style.width = '0%';
+            text.innerHTML = 'Progres: 0% (Selesaikan ujian)';
+        }
+    }
+
+    function updateNilaiUjian() {
+        const skor = hitungSkorUjian();
+        document.getElementById('scoreAngka').innerText = skor;
+        const msg = document.getElementById('pesanNilai');
+        if (skor === 100) msg.innerHTML = "🏆 Sempurna!";
+        else if (skor >= 80) msg.innerHTML = "🌟 Hebat!";
+        else if (skor >= 60) msg.innerHTML = "📘 Cukup, pelajari lagi.";
+        else if (skor > 0) msg.innerHTML = "📚 Perlu lebih giat.";
+        else msg.innerHTML = "✨ Kerjakan 10 soal ✨";
+        updateProgres(skor);
+    }
+
+    // Event listener tombol ujian
+    document.getElementById('submitFinal').addEventListener('click', () => {
+        let allAnswered = true;
+        for (let i = 1; i <= 10; i++) {
+            if (!document.querySelector(`input[name="final${i}"]:checked`)) {
+                allAnswered = false;
+                break;
+            }
+        }
+        if (!allAnswered) {
+            alert("Jawab semua 10 soal terlebih dahulu.");
+            return;
+        }
+        applyWarnaUjian();
+        updateNilaiUjian();
+    });
+
+    document.getElementById('resetFinal').addEventListener('click', () => {
+        for (let i = 1; i <= 10; i++) {
+            document.querySelectorAll(`input[name="final${i}"]`).forEach(r => r.checked = false);
+        }
+        resetWarnaUjian();
+        document.getElementById('scoreAngka').innerText = "0";
+        document.getElementById('pesanNilai').innerHTML = "✨ Skor direset. Kerjakan ulang ujian ✨";
+        updateProgres(0);
+    });
+
+    // Tab switching (menggunakan event delegation untuk memastikan berjalan di HP)
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panes = document.querySelectorAll('.tab-pane');
+    tabs.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('data-tab');
+            if (!targetId) return;
+
+            // Nonaktifkan semua pane dan tab
+            panes.forEach(pane => pane.classList.remove('active-pane'));
+            tabs.forEach(btn => btn.classList.remove('active'));
+
+            // Aktifkan pane dan tab yang dipilih
+            const activePane = document.getElementById(targetId);
+            if (activePane) activePane.classList.add('active-pane');
+            this.classList.add('active');
+        });
+    });
+</script>
+</body>
+</html>
